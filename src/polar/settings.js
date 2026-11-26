@@ -28,3 +28,14 @@ export function parseAngles(value) {
   }
   return [...new Set(steps)].sort((a, b) => b - a);
 }
+
+export function parseFieldSizes(value) {
+  const sizes = value.split(',').map(entry => {
+    const sides = entry.trim().split(/\s*[x×]\s*/iu).map(Number);
+    return sides.length <= 2 && sides.every(side => side === sides[0]) ? sides[0] : NaN;
+  });
+  if (sizes.some(size => !Number.isFinite(size) || size <= 0)) {
+    throw new Error('Enter positive square-field sizes in centimetres, separated by commas.');
+  }
+  return [...new Set(sizes)].sort((a, b) => a - b);
+}

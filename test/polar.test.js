@@ -3,13 +3,54 @@ import test from 'node:test';
 import { PDFDocument } from 'pdf-lib';
 import { makeSheet } from '../src/polar/geometry.js';
 import { sheetPdf } from '../src/polar/pdf.js';
-import { defaults, parseAngles } from '../src/polar/settings.js';
+import { defaults, parseAngles, parseFieldSizes } from '../src/polar/settings.js';
 
 const sheet = options => makeSheet({ ...defaults, attribution: false, dot: false, centreCircleRadius: 0, offsets: false, printCheck: false, major: 10, ...options });
 const circles = options => sheet(options).scene.filter(item => item.kind === 'circle');
 const closeTo = (actual, expected) => assert.ok(Math.abs(actual - expected) < 1e-8, `${actual} ≈ ${expected}`);
 const delta = (a, b) => a.map((value, index) => value - b[index]);
 const length = point => Math.hypot(...point);
+
+test('Cartesian rulings use the chosen pitch centred on the sheet', () => {
+  const rulings = scene => scene.filter(item => item.kind === 'line' && item.shade === 0.83);
+  assert.equal(rulings(sheet({}).scene).length, 0);
+  const source = sheet({ gridSpacing: 12.5 });
+  const lines = rulings(source.scene);
+  const vertical = lines.filter(item => item.from[0] === item.to[0]);
+  assert.deepEqual(vertical.slice(0, 3).map(item => item.from[0]), [-137.5, -125, -112.5]);
+  assert.ok(vertical.some(item => item.from[0] === 0 && item.from[1] === -source.halfHeight));
+});
+
+test('field sides have a normal centimetre at each corner followed inward by 1 mm and 0.5 mm pairs', () => {
+  const source = sheet({ fields: [10], fieldAngle: 45 });
+  const segment = (from, to) => source.scene.filter(item => item.kind === 'line'
+    && item.from[1] === from && item.to[1] === to && item.from[0] === item.to[0]);
+  assert.deepEqual(segment(-50, -40).map(item => item.from[0]), [50]);
+  assert.deepEqual(segment(-40, -30).map(item => item.from[0]), [50, 51, 49]);
+  assert.deepEqual(segment(-30, -20).map(item => item.from[0]), [50, 50.5, 49.5]);
+  assert.deepEqual(segment(20, 30).map(item => item.from[0]), [50, 50.5, 49.5]);
+  assert.deepEqual(segment(30, 40).map(item => item.from[0]), [50, 51, 49]);
+  assert.deepEqual(segment(40, 50).map(item => item.from[0]), [50]);
+});
+
+test('square-field outlines have exact side lengths and deduplicate quarter turns', () => {
+  const fields = parseFieldSizes('10x10, 20, 10, 1000');
+  assert.deepEqual(fields, [10, 20, 1000]);
+  assert.throws(() => parseFieldSizes('10x15'));
+  const source = sheet({ fields, fieldAngle: 45 });
+  const normal = source.scene.filter(item => item.kind === 'line' && item.weight === 0.26);
+  const edges = normal.filter(item => length(delta(item.to, item.from)) > 10.1);
+  assert.equal(edges.length, 16);
+  for (const [index, edge] of edges.entries()) {
+    const [x, y] = edge.from.map((value, axis) => (value + edge.to[axis]) / 2);
+    closeTo(length(delta(edge.to, edge.from)) + 60, index < 8 ? 100 : 200);
+    closeTo(Math.hypot(x, y), index < 8 ? 50 : 100);
+    closeTo(Math.sin(4 * Math.atan2(y, x)), 0);
+  }
+  assert.deepEqual(source.omittedFields, [1000]);
+  assert.ok(normal.slice(36).some(edge => Math.abs(edge.from[0]) > source.halfWidth));
+  assert.ok(!source.scene.some(item => item.kind === 'text'));
+});
 
 test('angular steps are ordered and shared spokes use their coarsest tier', () => {
   assert.deepEqual(parseAngles('5, 90°, 30 90'), [90, 30, 5]);

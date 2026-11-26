@@ -1,5 +1,5 @@
 import { makeSheet } from './geometry.js';
-import { paperSizes, parseAngles } from './settings.js';
+import { paperSizes, parseAngles, parseFieldSizes } from './settings.js';
 import { sheetSvg, showSheet } from './svg.js';
 
 const form = document.querySelector('#settings');
@@ -24,6 +24,9 @@ function readSettings() {
   inputs.radius.disabled = !inputs.circle.checked;
   inputs.major.disabled = !inputs.hasMajor.checked;
   inputs.minor.disabled = !inputs.hasMinor.checked;
+  inputs.gridSpacing.disabled = !inputs.hasGrid.checked;
+  inputs.fieldSizes.disabled = !inputs.hasFields.checked;
+  inputs.fieldAngle.disabled = !inputs.hasFields.checked;
 
   const invalid = Array.from(inputs).find(input => input.willValidate && !input.validity.valid);
   if (invalid) throw new Error(`${invalid.labels[0].textContent.trim()}. ${invalid.validationMessage}`);
@@ -51,6 +54,9 @@ function readSettings() {
     offsets: inputs.offsets.checked,
     printCheck: inputs.printCheck.checked,
     attribution: inputs.attribution.checked,
+    gridSpacing: inputs.hasGrid.checked ? value('gridSpacing') : 0,
+    fields: inputs.hasFields.checked ? parseFieldSizes(inputs.fieldSizes.value) : [],
+    fieldAngle: value('fieldAngle'),
   };
 }
 
@@ -58,12 +64,16 @@ function update() {
   try {
     const settings = readSettings();
     currentSheet = makeSheet(settings);
-    const { printCheck, width, height } = currentSheet;
+    const { printCheck, width, height, omittedFields } = currentSheet;
     let description = `${width} × ${height} mm`;
     if (printCheck) {
       description += ` · Print check ${printCheck.label}`;
     } else if (settings.printCheck) {
       description += ' · Increase the sheet size or reduce its margin to fit the print-check points.';
+    }
+    if (omittedFields.length) {
+      const sizes = omittedFields.map(size => `${size} × ${size} cm`).join(', ');
+      description += ` · No square outlines fit for ${sizes}.`;
     }
     info.textContent = description;
     showSheet(preview, currentSheet);

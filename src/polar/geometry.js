@@ -19,6 +19,93 @@ const at = ([x, y], distance, offset = 0) => [
   y * distance + x * offset,
 ];
 
+function addCartesianGrid(scene, spacing, halfWidth, halfHeight) {
+  for (let index = -Math.floor(halfWidth / spacing); index * spacing <= halfWidth; index++) {
+    const x = index * spacing;
+    scene.push({ kind: 'line', from: [x, -halfHeight], to: [x, halfHeight], shade: 0.83, weight: 0.09 });
+  }
+  for (let index = -Math.floor(halfHeight / spacing); index * spacing <= halfHeight; index++) {
+    const y = index * spacing;
+    scene.push({ kind: 'line', from: [-halfWidth, y], to: [halfWidth, y], shade: 0.83, weight: 0.09 });
+  }
+}
+
+function crossesGrid(from, to, bounds) {
+  let start = 0;
+  let end = 1;
+  for (const [axis, limit] of bounds.entries()) {
+    const delta = to[axis] - from[axis];
+    if (Math.abs(delta) < 1e-10) {
+      if (Math.abs(from[axis]) > limit) return false;
+      continue;
+    }
+    const low = (-limit - from[axis]) / delta;
+    const high = (limit - from[axis]) / delta;
+    start = Math.max(start, Math.min(low, high));
+    end = Math.min(end, Math.max(low, high));
+    if (start >= end) return false;
+  }
+  return true;
+}
+
+function addFields(scene, sizes, step, halfWidth, halfHeight) {
+  const omitted = [];
+  const bounds = [halfWidth, halfHeight];
+  for (const size of sizes) {
+    const radius = size * 5;
+    let drawn = false;
+    const orientations = new Set();
+    for (let angle = 0; angle < 360; angle += step) {
+      const orientation = angle % 90;
+      if (orientations.has(orientation)) continue;
+      orientations.add(orientation);
+      const direction = ray(orientation);
+      const corners = [
+        at(direction, radius, -radius),
+        at(direction, radius, radius),
+        at(direction, -radius, radius),
+        at(direction, -radius, -radius),
+      ];
+      for (const [index, from] of corners.entries()) {
+        const to = corners[(index + 1) % corners.length];
+        if (!crossesGrid(from, to, bounds)) continue;
+        addFieldSide(scene, from, to);
+        drawn = true;
+      }
+    }
+    if (!drawn) omitted.push(size);
+  }
+  return omitted;
+}
+
+function addFieldSide(scene, origin, end) {
+  const delta = end.map((value, axis) => value - origin[axis]);
+  const length = Math.hypot(...delta);
+  const direction = delta.map(value => value / length);
+  const half = length / 2;
+  const near = Math.min(10, half);
+  const middle = Math.min(20, half);
+  const far = Math.min(30, half);
+  const segments = [
+    [0, near, 0], [near, middle, 1], [middle, far, 0.5],
+    [far, length - far, 0],
+    [length - far, length - middle, 0.5],
+    [length - middle, length - near, 1], [length - near, length, 0],
+  ];
+  const point = (distance, offset) => at(direction, distance, offset)
+    .map((value, axis) => value + origin[axis]);
+  for (const [start, stop, gap] of segments) {
+    if (stop - start < 1e-8) continue;
+    for (const offset of gap ? [0, -gap, gap] : [0]) {
+      scene.push({
+        kind: 'line', from: point(start, offset), to: point(stop, offset),
+        shade: gap && offset === 0 ? 0.72 : ink,
+        weight: gap ? (offset === 0 ? 0.13 : 0.19) : 0.26,
+      });
+    }
+  }
+}
+
 function addRings(scene, { major, minor }, radius) {
   for (let i = 1; minor && i * minor <= radius; i++) {
     const r = i * minor;
@@ -143,9 +230,13 @@ export function makeSheet(settings) {
   const halfHeight = settings.height / 2 - settings.margin;
   const scene = [];
   const labels = [];
+  const fields = [];
+  const omittedFields = addFields(fields, settings.fields ?? [], settings.fieldAngle, halfWidth, halfHeight);
+  if (settings.gridSpacing) addCartesianGrid(scene, settings.gridSpacing, halfWidth, halfHeight);
   addRings(scene, settings, Math.hypot(halfWidth, halfHeight));
   addSpokes(scene, labels, settings, halfWidth, halfHeight);
   scene.push(...labels);
+  scene.push(...fields);
 
   if (settings.centreCircleRadius) {
     scene.push({ kind: 'circle', x: 0, y: 0, r: settings.centreCircleRadius, shade: ink, weight: 0.23 });
@@ -157,7 +248,7 @@ export function makeSheet(settings) {
   if (printCheck) addPrintCheck(scene, printCheck);
   if (settings.attribution) addAttribution(scene, halfWidth, halfHeight, printCheck);
 
-  return { width: settings.width, height: settings.height, halfWidth, halfHeight, scene, printCheck };
+  return { width: settings.width, height: settings.height, halfWidth, halfHeight, scene, printCheck, omittedFields };
 }
 
 export function* qrRuns({ x, y, modules, moduleSize }) {
