@@ -1,4 +1,4 @@
-# Physicists Paper
+# Physicist's Paper
 
 Browser-based tools for producing printable linac machine QA templates.
 The polar paper tool draws the live preview and exports vector PDF and SVG from the same geometry in millimetres.
@@ -24,7 +24,7 @@ The drawn sheet has its own print styles so its appearance is independent of the
 In the `ashgillman/physicists-paper` repository, select **GitHub Actions** under **Settings → Pages → Build and deployment → Source**.
 The included workflow tests, builds and deploys `dist/` on pushes to `main`.
 The Vite build uses relative asset URLs for the `/physicists-paper/` path.
-The optional printed QR code points to [Physicists Paper](https://ashgillman.github.io/physicists-paper/).
+The optional printed QR code points to [Physicist's Paper](https://ashgillman.github.io/physicists-paper/).
 
 ## Printing
 
