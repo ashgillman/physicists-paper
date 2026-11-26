@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Generate a custom polar grid for printing at actual size.">
+  <link rel="stylesheet" href="https://ashgillman.github.io/css/main.css">
+  <title>Polar paper | Physicists Paper</title>
+  <script type="module" src="./src/polar/app.js"></script>
+</head>
+<body>
+  <!-- site-header -->
+  <main class="page-content">
+    <div class="wrapper">
+      <p><a href="./">Physicists Paper</a> / Polar paper</p>
+      <header class="post-header">
+        <h1 class="post-title">Polar paper</h1>
+      </header>
+      <div class="post-content">
+        <p>Choose which guides to print, then download a PDF at the selected paper size.</p>
+        <noscript><p>JavaScript is required to generate a sheet.</p></noscript>
+        <form id="settings">
+          <details>
+            <summary>Paper size and margins</summary>
+            <p>
+              <label>Paper size
+                <select name="paper">
+                  <option value="a2">A2</option>
+                  <option value="a3" selected>A3</option>
+                  <option value="a4">A4</option>
+                  <option value="letter">US Letter</option>
+                  <option value="tabloid">Tabloid</option>
+                  <option value="custom">Custom</option>
+                </select>
+              </label>
+              <label id="orientation">Orientation
+                <select name="orientation">
+                  <option value="landscape">Landscape</option>
+                  <option value="portrait" selected>Portrait</option>
+                </select>
+              </label>
+            </p>
+            <p id="dimensions" hidden>
+              <label>Width <input name="width" type="number" min="80" max="1200" step="0.1" value="297" required disabled> mm</label><br>
+              <label>Height <input name="height" type="number" min="80" max="1200" step="0.1" value="420" required disabled> mm</label>
+            </p>
+            <p><label>Margin on each edge <input name="margin" type="number" min="0" max="599" step="0.1" value="10" required> mm</label></p>
+          </details>
+          <details>
+            <summary>Angular hierarchy and centre marks</summary>
+            <p>
+              <label for="angles">Angular steps (degrees)</label><br>
+              <input name="angles" id="angles" size="24" value="90, 45, 30, 10, 5, 1" aria-describedby="angle-help" required><br>
+              <small id="angle-help">Enter whole degrees separated by commas. Coarser steps draw darker and wider spokes. Staggered tiers start at 10 mm, 20 mm, 30 mm and so on.</small>
+            </p>
+            <p>
+              <label><input type="checkbox" name="throughCentre"> Extend spokes through the centre</label><br>
+              <label><input type="checkbox" name="dot" checked> Centre dot</label><br>
+              <label><input type="checkbox" name="circle" checked> Centre circle</label>
+              <label>Radius <input name="radius" type="number" min="0.1" max="20" step="0.1" value="1" required> mm</label>
+            </p>
+          </details>
+          <details>
+            <summary>Radial spacing</summary>
+            <p>
+              <label><input type="checkbox" name="hasMajor" checked> Major rings</label>
+              <label>Spacing <input name="major" type="number" min="0.5" max="600" step="0.1" value="5" required> mm</label><br>
+              <label><input type="checkbox" name="hasMinor" checked> Minor rings</label>
+              <label>Spacing <input name="minor" type="number" min="0.5" max="600" step="0.1" value="1" required> mm</label><br>
+              <small>Minor rings begin outside the first major ring. With major rings off, they start at the chosen minor spacing.</small>
+            </p>
+          </details>
+          <details>
+            <summary>Offset lines, print check and attribution</summary>
+            <p>
+              <label><input type="checkbox" name="offsets" checked> Offset lines on the cardinal axes</label><br>
+              <small>Each repeating pattern spans 40 mm, with 10 mm each for the normal axis, ±0.5 mm pair, normal axis and ±1 mm pair.</small>
+            </p>
+            <p>
+              <label><input type="checkbox" name="printCheck" checked> 3–4–5 print-check points</label><br>
+              <small>Measure centre to centre between the four circled points. The label gives the horizontal, vertical and diagonal distances in centimetres. Check both diagonals for squareness.</small>
+            </p>
+            <p><label><input type="checkbox" name="attribution" checked> Include attribution</label><br>
+              <small>Include the optional attribution and link to this website.</small></p>
+          </details>
+        </form>
+        <p id="error" role="alert" hidden></p>
+        <h2 id="preview-heading">Sheet preview</h2>
+        <p id="sheet-info" aria-live="polite"></p>
+        <p class="workshop-links">
+          <button class="workshop-link workshop-link-primary" type="button" id="pdf" disabled>Download PDF</button>
+          <button class="workshop-link" type="button" id="svg" disabled>Download SVG</button>
+        </p>
+        <figure id="preview">
+          <img id="sheet" alt="Preview of the generated polar grid sheet.">
+        </figure>
+        <h2>Printing</h2>
+        <p>Ask the print shop to print the PDF at actual size (100%) on the selected paper size. My preferred option is A3 with a matte laminate.</p>
+      </div>
+    </div>
+  </main>
+  <!-- site-footer -->
+</body>
+</html>
