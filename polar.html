@@ -73,12 +73,12 @@
           <details>
             <summary>Cartesian grid and square fields</summary>
             <p>
-              <label><input type="checkbox" name="hasGrid"> Light Cartesian grid</label><br>
+              <label><input type="checkbox" name="hasGrid" checked> Light Cartesian grid</label><br>
               <label>Grid spacing <input name="gridSpacing" type="number" min="0.5" max="1200" step="0.1" value="10" required disabled> mm</label>
             </p>
             <p>
-              <label><input type="checkbox" name="hasFields"> Square-field indicators</label><br>
-              <label>Field sizes (cm) <input name="fieldSizes" value="10" aria-describedby="field-help" required disabled></label><br>
+              <label><input type="checkbox" name="hasFields" checked> Square-field indicators</label><br>
+              <label>Field sizes (cm) <input name="fieldSizes" value="10, 20" aria-describedby="field-help" required></label><br>
               <label>Angular spacing <input name="fieldAngle" type="number" min="1" max="180" step="1" value="45" required disabled>°</label><br>
               <small id="field-help">Enter square side lengths separated by commas, such as 10, 15, 20. Each field is drawn as a centred square at the selected angular intervals.</small>
             </p>
@@ -111,6 +111,7 @@
         <p>Ask the print shop to print the PDF at actual size (100%) on the selected paper size. My preferred option is A3 with a matte laminate.</p>
         <p>Digital scaling has been validated using the measurement tool in Adobe Acrobat Reader 2020.</p>
         <p>If printing it yourself, print from Adobe rather than directly from the printer, as different PDF renderers can vary the scale. If the scale is off, adjust it in the print dialogue.</p>
+        <p>This project was developed with aid from AI tools.</p>
       </div>
     </div>
   </main>

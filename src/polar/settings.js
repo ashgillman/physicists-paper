@@ -19,6 +19,9 @@ export const defaults = {
   attribution: true,
   major: 5,
   minor: 1,
+  gridSpacing: 10,
+  fields: [10, 20],
+  fieldAngle: 45,
 };
 
 export function parseAngles(value) {
