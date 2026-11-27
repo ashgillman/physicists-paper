@@ -214,7 +214,7 @@ function addAttribution(scene, halfWidth, halfHeight, check) {
     y = check.y - 2 - qrSide;
   }
   scene.push({ kind: 'rect', x: x - 46, y, width: 46 + qrSide, height: qrSide, shade: white });
-  const lines = ["Physicist's Paper · CC BY 4.0", 'Copyright Ashley Gillman 2026', siteUrl.slice(8, -1)];
+  const lines = ["Physicist's Paper · CC BY 4.0", 'Ashley Gillman 2026', siteUrl.slice(8, -1)];
   lines.forEach((text, index) => {
     scene.push({
       kind: 'text', x: x - 0.7, y: y + 3.5 + index * 2.65, size: 1.95,
